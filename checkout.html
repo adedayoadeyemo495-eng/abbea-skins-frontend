@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — Abbéa Skins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="headerSlot"></div>
+
+<div class="wrap" style="padding: 48px 0 100px; max-width: 720px;">
+  <div class="section-head" style="margin-bottom:32px;">
+    <span class="eyebrow">Checkout</span>
+    <h2>Delivery &amp; Payment</h2>
+  </div>
+
+  <div id="orderSummary" style="margin-bottom:36px;"></div>
+
+  <div id="accountPrompt" style="display:none; background:var(--white); border:1px solid var(--line); padding:16px 20px; margin-bottom:28px; font-size:0.88rem;">
+    Have an account? <a href="/account/login.html?redirect=/checkout.html" style="color:var(--gold-deep); text-decoration:underline;">Log in</a> for faster checkout, or continue as a guest below.
+  </div>
+
+  <div id="savedAddressBlock" style="display:none; margin-bottom:28px;">
+    <label>Use a saved address</label>
+    <select id="savedAddressSelect"><option value="">— Enter a new address below —</option></select>
+  </div>
+
+  <form id="checkoutForm">
+    <h3 style="margin-bottom:16px;">Contact</h3>
+    <div class="form-grid">
+      <div class="field full">
+        <label for="name">Full name</label>
+        <input type="text" id="name" required>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" required>
+      </div>
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input type="tel" id="phone" required>
+      </div>
+    </div>
+
+    <h3 style="margin: 28px 0 16px;">Delivery address</h3>
+    <div class="form-grid">
+      <div class="field full">
+        <label for="country">Country</label>
+        <select id="country" required>
+          <option value="South Africa">South Africa</option>
+          <option value="Nigeria">Nigeria</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="addressLine">Street address</label>
+        <input type="text" id="addressLine" required>
+      </div>
+      <div class="field">
+        <label for="city">City</label>
+        <input type="text" id="city" required>
+      </div>
+      <div class="field">
+        <label id="stateLabel" for="stateOrProvince">Province</label>
+        <input type="text" id="stateOrProvince" required>
+      </div>
+    </div>
+
+    <label id="saveAddressRow" style="display:none; align-items:center; gap:8px; text-transform:none; letter-spacing:0; margin-top:6px;">
+      <input type="checkbox" id="saveAddress" style="width:auto;"> Save this address to my account
+    </label>
+
+    <p id="checkoutError" style="color:#a35b4a; display:none; margin-top:16px;"></p>
+
+    <h3 style="margin: 28px 0 16px;">Payment method</h3>
+    <div class="form-grid" style="margin-bottom:8px;">
+      <label style="display:flex; align-items:center; gap:8px; text-transform:none; letter-spacing:0; border:1px solid var(--line); padding:14px; background:var(--white); cursor:pointer;">
+        <input type="radio" name="paymentMethod" value="card" checked style="width:auto;"> Pay by Card (Paystack)
+      </label>
+      <label style="display:flex; align-items:center; gap:8px; text-transform:none; letter-spacing:0; border:1px solid var(--line); padding:14px; background:var(--white); cursor:pointer;">
+        <input type="radio" name="paymentMethod" value="bank" style="width:auto;"> Pay by Bank Transfer
+      </label>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" id="payBtn" style="margin-top:16px;">
+      Continue to Payment
+    </button>
+    <p style="text-align:center; font-size:0.78rem; color:#857e6f; margin-top:14px;">
+      You'll be redirected to Paystack to complete payment securely.
+    </p>
+  </form>
+</div>
+
+<div id="footerSlot"></div>
+<div id="cartSlot"></div>
+
+<script src="js/config.js"></script>
+<script src="js/partials.js"></script>
+<script src="js/store.js"></script>
+<script>
+// Country dictates currency — keep them locked together so the order
+// currency always matches the delivery country's Paystack sub-account.
+function countryToCurrency(country) {
+  return country === 'Nigeria' ? 'NGN' : 'ZAR';
+}
+
+document.getElementById('country').addEventListener('change', (e) => {
+  setCurrency(countryToCurrency(e.target.value));
+  document.getElementById('stateLabel').textContent = e.target.value === 'Nigeria' ? 'State' : 'Province';
+  renderSummary();
+});
+
+async function initCheckoutForAccount() {
+  if (!isLoggedIn()) {
+    document.getElementById('accountPrompt').style.display = 'block';
+    return;
+  }
+
+  const customer = getCustomer();
+  if (customer) {
+    document.getElementById('name').value = customer.name || '';
+    document.getElementById('email').value = customer.email || '';
+    document.getElementById('phone').value = customer.phone || '';
+  }
+  document.getElementById('saveAddressRow').style.display = 'flex';
+
+  try {
+    const fullCustomer = await customerApi('/customers/me');
+    if (fullCustomer.addresses && fullCustomer.addresses.length) {
+      const select = document.getElementById('savedAddressSelect');
+      fullCustomer.addresses.forEach((a) => {
+        const opt = document.createElement('option');
+        opt.value = a._id;
+        opt.textContent = `${a.label} — ${a.addressLine}, ${a.city}${a.isDefault ? ' (Default)' : ''}`;
+        select.appendChild(opt);
+      });
+      document.getElementById('savedAddressBlock').style.display = 'block';
+
+      select.addEventListener('change', () => {
+        const chosen = fullCustomer.addresses.find((a) => a._id === select.value);
+        if (chosen) {
+          document.getElementById('country').value = chosen.country;
+          document.getElementById('addressLine').value = chosen.addressLine;
+          document.getElementById('city').value = chosen.city;
+          document.getElementById('stateOrProvince').value = chosen.stateOrProvince;
+          setCurrency(countryToCurrency(chosen.country));
+          document.getElementById('stateLabel').textContent = chosen.country === 'Nigeria' ? 'State' : 'Province';
+          renderSummary();
+        }
+      });
+
+      const defaultAddr = fullCustomer.addresses.find((a) => a.isDefault);
+      if (defaultAddr) {
+        select.value = defaultAddr._id;
+        select.dispatchEvent(new Event('change'));
+      }
+    }
+  } catch {
+    /* if this fails, checkout still works as guest-style entry */
+  }
+}
+
+async function renderSummary() {
+  const cart = getCart();
+  const currency = getCurrency();
+  const summaryEl = document.getElementById('orderSummary');
+
+  if (!cart.length) {
+    summaryEl.innerHTML = `<p style="color:#857e6f;">Your bag is empty. <a href="index.html">Continue shopping</a></p>`;
+    document.getElementById('payBtn').disabled = true;
+    return;
+  }
+
+  let products = [];
+  try {
+    products = await api('/products');
+  } catch {
+    summaryEl.innerHTML = `<p style="color:#a35b4a;">Could not load your order. Please refresh.</p>`;
+    return;
+  }
+
+  let subtotal = 0;
+  const rows = cart
+    .map((line) => {
+      const product = products.find((p) => p._id === line.productId);
+      if (!product) return '';
+      const price = product[priceField(currency)];
+      subtotal += price * line.quantity;
+      return `<div class="cart-row"><span>${line.name} × ${line.quantity}</span><span>${formatPrice(price * line.quantity, currency)}</span></div>`;
+    })
+    .join('');
+
+  summaryEl.innerHTML = `
+    <div class="divider" style="margin: 0 0 20px;">
+      <svg width="16" height="16" viewBox="0 0 20 20"><path d="M10 0 L10 20 M0 10 L20 10" stroke="#c39a4c" stroke-width="1"/></svg>
+    </div>
+    ${rows}
+    <div class="cart-row" style="border-top:1px solid var(--line); padding-top:12px; margin-top:12px;"><span>Subtotal</span><span>${formatPrice(subtotal, currency)}</span></div>
+    <p style="font-size:0.78rem; color:#857e6f; margin-top:4px;">Delivery fee is calculated and added on the next step.</p>
+  `;
+}
+
+document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorEl = document.getElementById('checkoutError');
+  errorEl.style.display = 'none';
+
+  const cart = getCart();
+  if (!cart.length) return;
+
+  const country = document.getElementById('country').value;
+  const currency = countryToCurrency(country);
+
+  const payload = {
+    customer: {
+      name: document.getElementById('name').value,
+      email: document.getElementById('email').value,
+      phone: document.getElementById('phone').value,
+    },
+    deliveryAddress: {
+      country,
+      addressLine: document.getElementById('addressLine').value,
+      city: document.getElementById('city').value,
+      stateOrProvince: document.getElementById('stateOrProvince').value,
+    },
+    currency,
+    items: cart.map((l) => ({ productId: l.productId, quantity: l.quantity })),
+  };
+
+  const payBtn = document.getElementById('payBtn');
+  const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+
+  if (isLoggedIn() && document.getElementById('saveAddress')?.checked) {
+    try {
+      await customerApi('/customers/me/addresses', {
+        method: 'POST',
+        body: JSON.stringify(payload.deliveryAddress),
+      });
+    } catch {
+      /* non-fatal — checkout continues even if saving the address fails */
+    }
+  }
+
+  if (paymentMethod === 'bank') {
+    payBtn.disabled = true;
+    payBtn.textContent = 'Placing order…';
+    try {
+      const result = await api('/payment/bank-transfer', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      clearCart();
+      sessionStorage.setItem('abbea_bank_order', JSON.stringify(result));
+      window.location.href = '/bank-transfer-confirmation.html';
+    } catch (err) {
+      errorEl.textContent = err.message || 'Something went wrong. Please try again.';
+      errorEl.style.display = 'block';
+      payBtn.disabled = false;
+      payBtn.textContent = 'Continue to Payment';
+    }
+    return;
+  }
+
+  payBtn.disabled = true;
+  payBtn.textContent = 'Redirecting to payment…';
+
+  try {
+    const result = await api('/payment/initialize', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    localStorage.setItem('abbea_last_order', result.orderNumber);
+    window.location.href = result.paymentLink;
+  } catch (err) {
+    errorEl.textContent = err.message || 'Something went wrong. Please try again.';
+    errorEl.style.display = 'block';
+    payBtn.disabled = false;
+    payBtn.textContent = 'Continue to Payment';
+  }
+});
+
+document.addEventListener('partialsReady', renderSummary);
+document.addEventListener('partialsReady', initCheckoutForAccount);
+document.addEventListener('currencyChanged', renderSummary);
+</script>
+</body>
+</html>

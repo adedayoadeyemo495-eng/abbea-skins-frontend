@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complete Your Bank Transfer — Abbéa Skins</title>
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="apple-touch-icon" href="images/favicon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="headerSlot"></div>
+
+<div class="wrap" style="padding: 60px 0 100px; max-width: 560px;">
+  <div class="section-head" style="text-align:left;">
+    <span class="eyebrow">Almost there</span>
+    <h2>Complete Your Bank Transfer</h2>
+  </div>
+
+  <div id="orderInfo"></div>
+</div>
+
+<div id="footerSlot"></div>
+<div id="cartSlot"></div>
+
+<script src="js/config.js"></script>
+<script src="js/partials.js"></script>
+<script src="js/store.js"></script>
+<script>
+function loadBankOrder() {
+  const infoEl = document.getElementById('orderInfo');
+  const raw = sessionStorage.getItem('abbea_bank_order');
+  if (!raw) {
+    infoEl.innerHTML = `<p>No pending order found. <a href="index.html">Return to shop</a></p>`;
+    return;
+  }
+
+  const { order, bankDetails } = JSON.parse(raw);
+
+  infoEl.innerHTML = `
+    <p>Your order <strong>${order.orderNumber}</strong> has been received and is <strong>awaiting payment</strong>. Please transfer the total below, then send proof of payment so we can confirm your order.</p>
+
+    <div style="background:var(--white); border:1px solid var(--line); padding:24px; margin:24px 0;">
+      <div class="cart-row"><span>Bank</span><span>${bankDetails.bankName}</span></div>
+      <div class="cart-row"><span>Account Name</span><span>${bankDetails.accountName}</span></div>
+      <div class="cart-row"><span>Account Number</span><span><strong>${bankDetails.accountNumber}</strong></span></div>
+      ${bankDetails.branchCode ? `<div class="cart-row"><span>Branch Code</span><span>${bankDetails.branchCode}</span></div>` : ''}
+      <div class="cart-row" style="border-top:1px solid var(--line); padding-top:12px; margin-top:12px;">
+        <span>Amount to pay</span>
+        <span><strong>${order.currency === 'NGN' ? '₦' : 'R'}${Number(order.total).toLocaleString()}</strong></span>
+      </div>
+    </div>
+
+    <p style="font-size:0.85rem; color:#857e6f;">Please use <strong>${order.orderNumber}</strong> as your transfer reference, then send a screenshot of your payment to <a href="mailto:abbeaskins@gmail.com" style="color:var(--gold-deep);">abbeaskins@gmail.com</a> or WhatsApp <a href="https://wa.me/27835218666" style="color:var(--gold-deep);">+27 83 521 8666</a>. Your order ships once payment is confirmed.</p>
+
+    <a href="index.html" class="btn btn-primary" style="margin-top:20px;">Continue Shopping</a>
+    ${isLoggedIn() ? `<div style="margin-top:12px;"><a href="account/dashboard.html" style="font-size:0.85rem; color:#857e6f; text-decoration:underline;">View in Order History</a></div>` : ''}
+  `;
+}
+
+document.addEventListener('partialsReady', loadBankOrder);
+</script>
+</body>
+</html>

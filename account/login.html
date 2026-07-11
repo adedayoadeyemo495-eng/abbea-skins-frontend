@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log In — Abbéa Skins</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+<link rel="apple-touch-icon" href="/images/favicon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div id="headerSlot"></div>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <span class="eyebrow" style="display:block; text-align:center; margin-bottom:8px;">Abbéa Skins</span>
+    <h2>Welcome Back</h2>
+    <p class="sub">Log in to view your orders and saved addresses.</p>
+    <p class="error-msg" id="errorMsg"></p>
+    <form id="loginForm">
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Log In</button>
+    </form>
+    <div class="auth-switch">New here? <a href="/account/register.html">Create an account</a></div>
+  </div>
+</div>
+
+<div id="footerSlot"></div>
+<div id="cartSlot"></div>
+
+<script src="/js/config.js"></script>
+<script src="/js/partials.js"></script>
+<script src="/js/store.js"></script>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorEl = document.getElementById('errorMsg');
+  const btn = document.getElementById('loginBtn');
+  errorEl.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = 'Logging in…';
+
+  try {
+    const data = await api('/customers/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+      }),
+    });
+    setCustomerSession(data.token, data.customer);
+    document.dispatchEvent(new CustomEvent('authChanged'));
+    await syncWishlistOnLogin();
+
+    const redirectTo = new URLSearchParams(window.location.search).get('redirect');
+    window.location.href = redirectTo || '/account/dashboard.html';
+  } catch (err) {
+    errorEl.textContent = err.message;
+    errorEl.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Log In';
+  }
+});
+</script>
+</body>
+</html>

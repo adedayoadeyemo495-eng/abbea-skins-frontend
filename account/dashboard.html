@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account — Abbéa Skins</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+<link rel="apple-touch-icon" href="/images/favicon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div id="headerSlot"></div>
+
+<div class="wrap">
+  <div class="account-shell">
+    <nav class="account-nav">
+      <a data-tab="orders" class="active">Order History</a>
+      <a data-tab="addresses">Saved Addresses</a>
+      <a data-tab="profile">Profile</a>
+      <a class="logout-link" id="logoutLink">Log Out</a>
+    </nav>
+
+    <main>
+      <!-- ORDERS -->
+      <section id="ordersTab">
+        <div class="section-head" style="text-align:left; margin-bottom:24px;">
+          <span class="eyebrow">Your Account</span>
+          <h2>Order History</h2>
+        </div>
+        <div id="ordersList"><p style="color:#857e6f;">Loading…</p></div>
+      </section>
+
+      <!-- ADDRESSES -->
+      <section id="addressesTab" style="display:none;">
+        <div class="section-head" style="text-align:left; margin-bottom:24px;">
+          <span class="eyebrow">Your Account</span>
+          <h2>Saved Addresses</h2>
+        </div>
+        <div id="addressesList"></div>
+        <button class="btn btn-gold" id="newAddressBtn" style="margin-top:8px;">+ Add Address</button>
+
+        <form id="addressForm" style="display:none; margin-top:24px; max-width:440px;">
+          <div class="field">
+            <label for="aLabel">Label</label>
+            <input type="text" id="aLabel" placeholder="e.g. Home, Work" value="Home">
+          </div>
+          <div class="field">
+            <label for="aCountry">Country</label>
+            <select id="aCountry" required>
+              <option value="South Africa">South Africa</option>
+              <option value="Nigeria">Nigeria</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="aAddress">Street address</label>
+            <input type="text" id="aAddress" required>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label for="aCity">City</label><input type="text" id="aCity" required></div>
+            <div class="field"><label for="aState">Province/State</label><input type="text" id="aState" required></div>
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; text-transform:none; letter-spacing:0;">
+            <input type="checkbox" id="aDefault" style="width:auto;"> Set as default
+          </label>
+          <p class="error-msg" id="addressError"></p>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <button type="submit" class="btn btn-primary">Save Address</button>
+            <button type="button" class="btn btn-outline" id="cancelAddressBtn">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="profileTab" style="display:none;">
+        <div class="section-head" style="text-align:left; margin-bottom:24px;">
+          <span class="eyebrow">Your Account</span>
+          <h2>Profile</h2>
+        </div>
+        <div id="profileInfo" style="max-width:400px;"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="footerSlot"></div>
+<div id="cartSlot"></div>
+
+<script src="/js/config.js"></script>
+<script src="/js/partials.js"></script>
+<script src="/js/store.js"></script>
+<script>
+if (!isLoggedIn()) {
+  window.location.href = '/account/login.html?redirect=/account/dashboard.html';
+}
+
+function fmt(n, currency) { return currency === 'NGN' ? `₦${Number(n).toLocaleString()}` : `R${Number(n).toLocaleString()}`; }
+
+/* ---- Tabs ---- */
+document.querySelectorAll('.account-nav a[data-tab]').forEach((link) => {
+  link.addEventListener('click', () => {
+    document.querySelectorAll('.account-nav a[data-tab]').forEach((a) => a.classList.remove('active'));
+    link.classList.add('active');
+    ['orders', 'addresses', 'profile'].forEach((tab) => {
+      document.getElementById(`${tab}Tab`).style.display = tab === link.dataset.tab ? 'block' : 'none';
+    });
+  });
+});
+
+document.getElementById('logoutLink').addEventListener('click', () => {
+  logoutCustomer();
+  window.location.href = '/index.html';
+});
+
+/* ---- Orders ---- */
+async function loadOrders() {
+  const listEl = document.getElementById('ordersList');
+  try {
+    const orders = await customerApi('/orders/mine');
+    if (!orders.length) {
+      listEl.innerHTML = `<p style="color:#857e6f;">No orders yet. <a href="/index.html" style="color:var(--gold-deep); text-decoration:underline;">Start shopping</a></p>`;
+      return;
+    }
+    listEl.innerHTML = orders
+      .map(
+        (o) => `
+      <div class="order-card">
+        <div class="order-card-top">
+          <h4>${o.orderNumber}</h4>
+          <span class="badge badge-${o.paymentStatus}">${o.paymentStatus}</span>
+        </div>
+        <div class="order-line">${new Date(o.createdAt).toLocaleDateString('en-ZA', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
+        ${o.items.map((i) => `<div class="order-line">${i.name} × ${i.quantity}</div>`).join('')}
+        <div class="order-line" style="font-weight:500; margin-top:6px;">Total: ${fmt(o.total, o.currency)} · ${o.fulfillmentStatus}</div>
+      </div>`
+      )
+      .join('');
+  } catch (err) {
+    listEl.innerHTML = `<p style="color:#a35b4a;">Could not load orders: ${err.message}</p>`;
+  }
+}
+
+/* ---- Addresses ---- */
+async function loadAddresses() {
+  const listEl = document.getElementById('addressesList');
+  try {
+    const customer = await customerApi('/customers/me');
+    if (!customer.addresses.length) {
+      listEl.innerHTML = `<p style="color:#857e6f;">No saved addresses yet.</p>`;
+      return;
+    }
+    listEl.innerHTML = customer.addresses
+      .map(
+        (a) => `
+      <div class="address-card">
+        <div>
+          <strong>${a.label}</strong> ${a.isDefault ? '<span class="default-tag">DEFAULT</span>' : ''}
+          <div style="font-size:0.85rem; color:#5b5548; margin-top:4px;">${a.addressLine}, ${a.city}, ${a.stateOrProvince}, ${a.country}</div>
+        </div>
+        <span class="remove-line" data-remove-addr="${a._id}">Remove</span>
+      </div>`
+      )
+      .join('');
+
+    listEl.querySelectorAll('[data-remove-addr]').forEach((el) => {
+      el.addEventListener('click', async () => {
+        try {
+          await customerApi(`/customers/me/addresses/${el.dataset.removeAddr}`, { method: 'DELETE' });
+          loadAddresses();
+        } catch (err) {
+          alert('Could not remove address: ' + err.message);
+        }
+      });
+    });
+  } catch (err) {
+    listEl.innerHTML = `<p style="color:#a35b4a;">Could not load addresses: ${err.message}</p>`;
+  }
+}
+
+document.getElementById('newAddressBtn').addEventListener('click', () => {
+  document.getElementById('addressForm').style.display = 'block';
+});
+document.getElementById('cancelAddressBtn').addEventListener('click', () => {
+  document.getElementById('addressForm').style.display = 'none';
+});
+document.getElementById('addressForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorEl = document.getElementById('addressError');
+  errorEl.style.display = 'none';
+  try {
+    await customerApi('/customers/me/addresses', {
+      method: 'POST',
+      body: JSON.stringify({
+        label: document.getElementById('aLabel').value || 'Home',
+        country: document.getElementById('aCountry').value,
+        addressLine: document.getElementById('aAddress').value,
+        city: document.getElementById('aCity').value,
+        stateOrProvince: document.getElementById('aState').value,
+        isDefault: document.getElementById('aDefault').checked,
+      }),
+    });
+    document.getElementById('addressForm').reset();
+    document.getElementById('addressForm').style.display = 'none';
+    loadAddresses();
+  } catch (err) {
+    errorEl.textContent = err.message;
+    errorEl.style.display = 'block';
+  }
+});
+
+/* ---- Profile ---- */
+async function loadProfile() {
+  const el = document.getElementById('profileInfo');
+  try {
+    const customer = await customerApi('/customers/me');
+    el.innerHTML = `
+      <div class="field"><label>Name</label><input type="text" value="${customer.name}" disabled></div>
+      <div class="field"><label>Email</label><input type="text" value="${customer.email}" disabled></div>
+      <div class="field"><label>Phone</label><input type="text" value="${customer.phone}" disabled></div>
+      <p style="font-size:0.8rem; color:#857e6f;">Contact us at abbeaskins@gmail.com to update your profile details.</p>
+    `;
+  } catch (err) {
+    el.innerHTML = `<p style="color:#a35b4a;">${err.message}</p>`;
+  }
+}
+
+document.addEventListener('partialsReady', () => {
+  loadOrders();
+  loadAddresses();
+  loadProfile();
+});
+</script>
+</body>
+</html>

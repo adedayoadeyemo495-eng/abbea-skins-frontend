@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Abbéa Skins Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+<link rel="apple-touch-icon" href="../images/favicon-180.png">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="brand">Abbé<span>a</span> Admin</div>
+    <nav class="admin-nav">
+      <a data-tab="products" class="active">Products</a>
+      <a data-tab="orders">Orders</a>
+    </nav>
+    <a id="logoutBtn" style="display:block; margin-top:40px; color:#cfc8ba; font-size:0.8rem; cursor:pointer;">Log out</a>
+  </aside>
+
+  <main class="admin-main">
+    <!-- PRODUCTS TAB -->
+    <section id="productsTab">
+      <div class="admin-header">
+        <h2>Products</h2>
+        <button class="btn" id="newProductBtn">+ New Product</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th><th>Category</th><th>Price (ZAR)</th><th>Price (NGN)</th><th>Stock</th><th>Status</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="productsTableBody">
+          <tr><td colspan="7">Loading…</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ORDERS TAB -->
+    <section id="ordersTab" style="display:none;">
+      <div class="admin-header"><h2>Orders</h2></div>
+      <table>
+        <thead>
+          <tr><th>Order #</th><th>Customer</th><th>Country</th><th>Total</th><th>Method</th><th>Payment</th><th>Fulfillment</th></tr>
+        </thead>
+        <tbody id="ordersTableBody">
+          <tr><td colspan="7">Loading…</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<!-- Product edit/create modal -->
+<div class="modal-overlay" id="productModalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">New Product</h3>
+    <form id="productForm">
+      <input type="hidden" id="productId">
+      <label for="pName">Name</label>
+      <input type="text" id="pName" required>
+
+      <label for="pSlug">URL slug (e.g. golden-hour-body-butter)</label>
+      <input type="text" id="pSlug" required>
+
+      <div class="form-row">
+        <div>
+          <label for="pCategory">Category</label>
+          <select id="pCategory" required>
+            <option value="body-butter">Body Butter</option>
+            <option value="body-oil">Body Oil</option>
+          </select>
+        </div>
+        <div>
+          <label for="pSku">SKU</label>
+          <input type="text" id="pSku" required>
+        </div>
+      </div>
+
+      <label for="pDescription">Description</label>
+      <textarea id="pDescription" rows="3" required></textarea>
+
+      <label for="pScent">Scent notes (optional)</label>
+      <input type="text" id="pScent" placeholder="e.g. Vanilla, Sandalwood, Amber">
+
+      <div class="form-row">
+        <div>
+          <label for="pSize">Size (ml)</label>
+          <input type="number" id="pSize" min="0">
+        </div>
+        <div>
+          <label for="pStock">Stock (units)</label>
+          <input type="number" id="pStock" min="0" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label for="pPriceZAR">Price — ZAR</label>
+          <input type="number" id="pPriceZAR" min="0" step="0.01" required>
+        </div>
+        <div>
+          <label for="pPriceNGN">Price — NGN</label>
+          <input type="number" id="pPriceNGN" min="0" step="0.01" required>
+        </div>
+      </div>
+
+      <label for="pImage">Image URL (Cloudinary link)</label>
+      <input type="text" id="pImage" placeholder="https://res.cloudinary.com/...">
+
+      <label style="display:flex; align-items:center; gap:8px; text-transform:none; letter-spacing:0;">
+        <input type="checkbox" id="pActive" style="width:auto; margin:0;" checked> Active / visible on storefront
+      </label>
+
+      <p class="error-msg" id="productModalError"></p>
+
+      <div class="modal-actions">
+        <button type="submit" class="btn">Save Product</button>
+        <button type="button" class="btn btn-outline" id="cancelModalBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="deleteProductBtn" style="display:none; margin-left:auto;">Delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="../js/config.js"></script>
+<script>
+const token = localStorage.getItem('abbea_admin_token');
+if (!token) window.location.href = 'login.html';
+
+async function adminApi(path, options = {}) {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+      ...(options.headers || {}),
+    },
+  });
+  if (res.status === 401) {
+    localStorage.removeItem('abbea_admin_token');
+    window.location.href = 'login.html';
+    return;
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || 'Request failed.');
+  return data;
+}
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  localStorage.removeItem('abbea_admin_token');
+  window.location.href = 'login.html';
+});
+
+/* ---- Tab switching ---- */
+document.querySelectorAll('.admin-nav a').forEach((link) => {
+  link.addEventListener('click', () => {
+    document.querySelectorAll('.admin-nav a').forEach((a) => a.classList.remove('active'));
+    link.classList.add('active');
+    const tab = link.dataset.tab;
+    document.getElementById('productsTab').style.display = tab === 'products' ? 'block' : 'none';
+    document.getElementById('ordersTab').style.display = tab === 'orders' ? 'block' : 'none';
+    if (tab === 'orders') loadOrders();
+  });
+});
+
+/* ---- Products ---- */
+function fmtZAR(n) { return `R${Number(n).toLocaleString()}`; }
+function fmtNGN(n) { return `₦${Number(n).toLocaleString()}`; }
+
+async function loadProducts() {
+  const tbody = document.getElementById('productsTableBody');
+  try {
+    const products = await adminApi('/products/admin/all');
+    if (!products.length) {
+      tbody.innerHTML = `<tr><td colspan="7">No products yet. Click "New Product" to add your first one.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = products
+      .map(
+        (p) => `
+      <tr data-id="${p._id}">
+        <td>${p.name}</td>
+        <td>${p.category === 'body-butter' ? 'Body Butter' : 'Body Oil'}</td>
+        <td>${fmtZAR(p.priceZAR)}</td>
+        <td>${fmtNGN(p.priceNGN)}</td>
+        <td class="${p.stock <= 5 ? 'stock-low' : ''}">${p.stock}</td>
+        <td>${p.isActive ? 'Active' : 'Hidden'}</td>
+        <td><button class="btn btn-outline edit-btn" data-id="${p._id}">Edit</button></td>
+      </tr>`
+      )
+      .join('');
+
+    tbody.querySelectorAll('.edit-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const product = products.find((p) => p._id === btn.dataset.id);
+        openProductModal(product);
+      });
+    });
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="7">Could not load products: ${err.message}</td></tr>`;
+  }
+}
+
+function openProductModal(product) {
+  document.getElementById('productModalError').style.display = 'none';
+  document.getElementById('modalTitle').textContent = product ? 'Edit Product' : 'New Product';
+  document.getElementById('productId').value = product ? product._id : '';
+  document.getElementById('pName').value = product ? product.name : '';
+  document.getElementById('pSlug').value = product ? product.slug : '';
+  document.getElementById('pCategory').value = product ? product.category : 'body-butter';
+  document.getElementById('pSku').value = product ? product.sku : '';
+  document.getElementById('pDescription').value = product ? product.description : '';
+  document.getElementById('pScent').value = product ? product.scentNotes || '' : '';
+  document.getElementById('pSize').value = product ? product.sizeMl || '' : '';
+  document.getElementById('pStock').value = product ? product.stock : '';
+  document.getElementById('pPriceZAR').value = product ? product.priceZAR : '';
+  document.getElementById('pPriceNGN').value = product ? product.priceNGN : '';
+  document.getElementById('pImage').value = product && product.images ? product.images[0] || '' : '';
+  document.getElementById('pActive').checked = product ? product.isActive : true;
+  document.getElementById('deleteProductBtn').style.display = product ? 'inline-flex' : 'none';
+  document.getElementById('productModalOverlay').classList.add('open');
+}
+
+function closeProductModal() {
+  document.getElementById('productModalOverlay').classList.remove('open');
+}
+document.getElementById('newProductBtn').addEventListener('click', () => openProductModal(null));
+document.getElementById('cancelModalBtn').addEventListener('click', closeProductModal);
+
+document.getElementById('productForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorEl = document.getElementById('productModalError');
+  errorEl.style.display = 'none';
+
+  const id = document.getElementById('productId').value;
+  const imageUrl = document.getElementById('pImage').value.trim();
+
+  const payload = {
+    name: document.getElementById('pName').value,
+    slug: document.getElementById('pSlug').value.toLowerCase().trim().replace(/\s+/g, '-'),
+    category: document.getElementById('pCategory').value,
+    sku: document.getElementById('pSku').value,
+    description: document.getElementById('pDescription').value,
+    scentNotes: document.getElementById('pScent').value,
+    sizeMl: document.getElementById('pSize').value ? Number(document.getElementById('pSize').value) : null,
+    stock: Number(document.getElementById('pStock').value),
+    priceZAR: Number(document.getElementById('pPriceZAR').value),
+    priceNGN: Number(document.getElementById('pPriceNGN').value),
+    images: imageUrl ? [imageUrl] : [],
+    isActive: document.getElementById('pActive').checked,
+  };
+
+  try {
+    if (id) {
+      await adminApi(`/products/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+    } else {
+      await adminApi('/products', { method: 'POST', body: JSON.stringify(payload) });
+    }
+    closeProductModal();
+    loadProducts();
+  } catch (err) {
+    errorEl.textContent = err.message;
+    errorEl.style.display = 'block';
+  }
+});
+
+document.getElementById('deleteProductBtn').addEventListener('click', async () => {
+  const id = document.getElementById('productId').value;
+  if (!id) return;
+  if (!confirm('Delete this product? This cannot be undone.')) return;
+  try {
+    await adminApi(`/products/${id}`, { method: 'DELETE' });
+    closeProductModal();
+    loadProducts();
+  } catch (err) {
+    document.getElementById('productModalError').textContent = err.message;
+    document.getElementById('productModalError').style.display = 'block';
+  }
+});
+
+/* ---- Orders ---- */
+async function loadOrders() {
+  const tbody = document.getElementById('ordersTableBody');
+  try {
+    const orders = await adminApi('/orders');
+    if (!orders.length) {
+      tbody.innerHTML = `<tr><td colspan="7">No orders yet.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = orders
+      .map(
+        (o) => `
+      <tr>
+        <td>${o.orderNumber}</td>
+        <td>${o.customer.name}</td>
+        <td>${o.deliveryAddress.country}</td>
+        <td>${o.currency === 'NGN' ? fmtNGN(o.total) : fmtZAR(o.total)}</td>
+        <td>${o.paymentProvider === 'bank_transfer' ? 'Bank Transfer' : 'Card'}</td>
+        <td>
+          <select data-payment-id="${o._id}" class="payment-select">
+            <option value="pending" ${o.paymentStatus === 'pending' ? 'selected' : ''}>Pending</option>
+            <option value="paid" ${o.paymentStatus === 'paid' ? 'selected' : ''}>Paid</option>
+            <option value="failed" ${o.paymentStatus === 'failed' ? 'selected' : ''}>Failed</option>
+          </select>
+        </td>
+        <td>
+          <select data-id="${o._id}" class="fulfillment-select">
+            <option value="processing" ${o.fulfillmentStatus === 'processing' ? 'selected' : ''}>Processing</option>
+            <option value="shipped" ${o.fulfillmentStatus === 'shipped' ? 'selected' : ''}>Shipped</option>
+            <option value="delivered" ${o.fulfillmentStatus === 'delivered' ? 'selected' : ''}>Delivered</option>
+            <option value="cancelled" ${o.fulfillmentStatus === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+          </select>
+        </td>
+      </tr>`
+      )
+      .join('');
+
+    tbody.querySelectorAll('.fulfillment-select').forEach((sel) => {
+      sel.addEventListener('change', async () => {
+        try {
+          await adminApi(`/orders/${sel.dataset.id}/fulfillment`, {
+            method: 'PUT',
+            body: JSON.stringify({ fulfillmentStatus: sel.value }),
+          });
+        } catch (err) {
+          alert('Could not update order: ' + err.message);
+        }
+      });
+    });
+
+    tbody.querySelectorAll('.payment-select').forEach((sel) => {
+      sel.addEventListener('change', async () => {
+        if (sel.value === 'paid' && !confirm('Confirm you have verified this payment in your bank account?')) {
+          loadOrders();
+          return;
+        }
+        try {
+          await adminApi(`/orders/${sel.dataset.paymentId}/payment-status`, {
+            method: 'PUT',
+            body: JSON.stringify({ paymentStatus: sel.value }),
+          });
+        } catch (err) {
+          alert('Could not update payment status: ' + err.message);
+        }
+      });
+    });
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="7">Could not load orders: ${err.message}</td></tr>`;
+  }
+}
+
+loadProducts();
+</script>
+</body>
+</html>

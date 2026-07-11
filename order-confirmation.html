@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Confirmation — Abbéa Skins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="headerSlot"></div>
+
+<div class="wrap" style="padding: 80px 0 120px; max-width: 560px; text-align:center;">
+  <div id="confirmationContent">
+    <div class="divider"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 0 L10 20 M0 10 L20 10" stroke="#c39a4c" stroke-width="1"/></svg></div>
+    <h2>Confirming your payment…</h2>
+    <p>Please don't close this page.</p>
+  </div>
+</div>
+
+<div id="footerSlot"></div>
+<div id="cartSlot"></div>
+
+<script src="js/config.js"></script>
+<script src="js/partials.js"></script>
+<script src="js/store.js"></script>
+<script>
+async function confirmOrder() {
+  const params = new URLSearchParams(window.location.search);
+  const txRef = params.get('tx_ref');
+  const contentEl = document.getElementById('confirmationContent');
+
+  if (!txRef) {
+    contentEl.innerHTML = `<h2>No order found</h2><p><a href="index.html">Return to shop</a></p>`;
+    return;
+  }
+
+  try {
+    const result = await api(`/payment/verify/${txRef}`);
+    if (result.status === 'paid') {
+      clearCart();
+      contentEl.innerHTML = `
+        <span class="eyebrow">Thank you</span>
+        <h2>Your order is confirmed</h2>
+        <p>Order <strong>${result.order.orderNumber}</strong> has been received. A confirmation has been sent to ${result.order.customer.email}.</p>
+        <p style="color:#857e6f;">We'll be in touch with delivery updates for ${result.order.deliveryAddress.country}.</p>
+        <a href="/index.html" class="btn btn-primary" style="margin-top:16px;">Continue Shopping</a>
+        ${isLoggedIn() ? `<div style="margin-top:12px;"><a href="/account/dashboard.html" style="font-size:0.85rem; color:#857e6f; text-decoration:underline;">View in Order History</a></div>` : ''}
+      `;
+    } else {
+      contentEl.innerHTML = `
+        <h2>Payment not completed</h2>
+        <p>We couldn't confirm this payment. If you were charged, please contact us at abbeaskins@gmail.com with your reference: ${txRef}</p>
+        <a href="checkout.html" class="btn" style="margin-top:16px;">Try Again</a>
+      `;
+    }
+  } catch (err) {
+    contentEl.innerHTML = `<h2>Something went wrong</h2><p>${err.message}</p>`;
+  }
+}
+
+document.addEventListener('partialsReady', confirmOrder);
+</script>
+</body>
+</html>

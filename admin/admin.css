@@ -1,0 +1,100 @@
+:root {
+  --gold: #c39a4c;
+  --gold-deep: #a67f37;
+  --ink: #1b1815;
+  --cream: #faf6f0;
+  --white: #ffffff;
+  --sage: #6b7156;
+  --line: #e7ddca;
+  --danger: #a35b4a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--cream);
+  font-family: 'Jost', sans-serif;
+  color: var(--ink);
+}
+.login-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.login-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 48px;
+  width: 100%;
+  max-width: 380px;
+}
+.login-card h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  text-align: center;
+  margin-bottom: 4px;
+}
+.login-card p.sub { text-align:center; color:#857e6f; font-size:0.85rem; margin-bottom:28px; }
+label { display:block; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:#857e6f; margin-bottom:6px; }
+input, select, textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  font-family: inherit;
+  font-size: 0.95rem;
+  margin-bottom: 18px;
+  border-radius: 2px;
+}
+.btn {
+  display:inline-flex; align-items:center; justify-content:center;
+  padding: 12px 24px; border: 1px solid var(--ink); background: var(--ink); color: var(--cream);
+  cursor:pointer; font-size:0.82rem; letter-spacing:0.08em; text-transform:uppercase; border-radius:2px;
+  text-decoration:none;
+}
+.btn:hover { background: var(--gold-deep); border-color: var(--gold-deep); }
+.btn-outline { background: transparent; color: var(--ink); }
+.btn-outline:hover { background: var(--ink); color: var(--cream); }
+.btn-danger { border-color: var(--danger); color: var(--danger); background:transparent; }
+.btn-danger:hover { background: var(--danger); color: var(--white); }
+.btn-block { width: 100%; }
+.error-msg { color: var(--danger); font-size: 0.85rem; margin-bottom: 14px; display:none; }
+
+/* Dashboard shell */
+.admin-shell { display:flex; min-height:100vh; }
+.admin-sidebar {
+  width: 220px; background: var(--ink); color: var(--cream); padding: 28px 20px; flex-shrink:0;
+}
+.admin-sidebar .brand { font-family:'Cormorant Garamond', serif; font-style:italic; font-size:1.4rem; margin-bottom:36px; }
+.admin-sidebar .brand span { color: var(--gold); }
+.admin-nav a {
+  display:block; padding: 10px 12px; color:#cfc8ba; text-decoration:none; font-size:0.85rem;
+  letter-spacing:0.03em; border-radius:2px; margin-bottom:4px; cursor:pointer;
+}
+.admin-nav a.active, .admin-nav a:hover { background: rgba(255,255,255,0.08); color: var(--cream); }
+.admin-main { flex:1; padding: 32px 40px; max-width: 1100px; }
+.admin-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:28px; }
+.admin-header h2 { font-family:'Cormorant Garamond', serif; font-weight:500; margin:0; }
+
+table { width:100%; border-collapse: collapse; background: var(--white); }
+th, td { text-align:left; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 0.88rem; }
+th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color:#857e6f; }
+tr:hover td { background: #fbf8f2; }
+.badge { padding: 3px 10px; border-radius: 20px; font-size: 0.7rem; text-transform: uppercase; letter-spacing:0.04em; }
+.badge-paid { background:#e4e7dc; color: var(--sage); }
+.badge-pending { background:#f3e6cf; color: var(--gold-deep); }
+.badge-failed { background:#f3ddd7; color: var(--danger); }
+
+.modal-overlay {
+  position: fixed; inset:0; background: rgba(27,24,21,0.45); display:none;
+  align-items:center; justify-content:center; z-index: 100; padding: 20px;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background: var(--white); padding: 32px; width: 100%; max-width: 560px; max-height: 88vh; overflow-y:auto;
+}
+.modal h3 { font-family:'Cormorant Garamond', serif; margin-top:0; }
+.form-row { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.modal-actions { display:flex; gap:12px; margin-top:8px; }
+.top-actions { display:flex; justify-content:flex-end; margin-bottom:16px; }
+.stock-low { color: var(--danger); font-weight: 500; }

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abbéa Skins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="headerSlot"></div>
+
+<div class="wrap">
+  <div class="product-detail" id="productDetail">
+    <p style="grid-column:1/-1; text-align:center; color:#857e6f; padding:60px 0;">Loading…</p>
+  </div>
+</div>
+
+<div id="footerSlot"></div>
+<div id="cartSlot"></div>
+
+<script src="js/config.js"></script>
+<script src="js/partials.js"></script>
+<script src="js/store.js"></script>
+<script>
+let currentProduct = null;
+let quantity = 1;
+
+function renderProduct(product, currency) {
+  currentProduct = product;
+  const price = product[priceField(currency)];
+  const img = product.images && product.images[0];
+  const outOfStock = product.stock <= 0;
+
+  document.title = `${product.name} — Abbéa Skins`;
+  document.getElementById('productDetail').innerHTML = `
+    <div class="pd-gallery">
+      ${img ? `<img src="${img}" alt="${product.name}">` : `<span class="placeholder" style="font-family: var(--font-display); font-style:italic; font-size:2.4rem; color: var(--gold-pale);">Abbéa</span>`}
+    </div>
+    <div class="pd-info">
+      <span class="eyebrow">${product.category === 'body-butter' ? 'Body Butter' : 'Body Oil'}</span>
+      <h1 style="font-size:2.2rem;">${product.name}</h1>
+      ${product.scentNotes ? `<p style="color:#857e6f; margin-bottom:0;">${product.scentNotes}</p>` : ''}
+      <div class="pd-price">${outOfStock ? '<span style="color:#a35b4a;">Out of stock</span>' : formatPrice(price, currency)}</div>
+      <p class="pd-desc">${product.description}</p>
+      ${product.sizeMl ? `
+      <div class="pd-meta">
+        <div><strong>${product.sizeMl}ml</strong>Size</div>
+        <div><strong>${product.stock > 0 ? 'In stock' : 'Sold out'}</strong>Availability</div>
+      </div>` : ''}
+      ${!outOfStock ? `
+      <div class="qty-row">
+        <div class="qty-stepper">
+          <button id="qtyMinus">&minus;</button>
+          <span id="qtyValue">1</span>
+          <button id="qtyPlus">+</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:12px;">
+        <button class="btn btn-primary" id="addToCartBtn" style="flex:1;">Add to Bag</button>
+        <button class="wish-btn" id="wishToggleBtn" style="position:static;">♡</button>
+      </div>
+      ` : `<button class="btn" disabled>Out of Stock</button>`}
+    </div>
+  `;
+
+  if (!outOfStock) {
+    document.getElementById('qtyMinus').addEventListener('click', () => {
+      quantity = Math.max(1, quantity - 1);
+      document.getElementById('qtyValue').textContent = quantity;
+    });
+    document.getElementById('qtyPlus').addEventListener('click', () => {
+      quantity = Math.min(product.stock, quantity + 1);
+      document.getElementById('qtyValue').textContent = quantity;
+    });
+    document.getElementById('addToCartBtn').addEventListener('click', () => {
+      addToCart(product, quantity);
+      showToast(`${product.name} added to your bag`);
+    });
+
+    const wishBtn = document.getElementById('wishToggleBtn');
+    const syncWishBtn = () => {
+      const wished = isWishlisted(product._id);
+      wishBtn.classList.toggle('active', wished);
+      wishBtn.textContent = wished ? '♥' : '♡';
+    };
+    syncWishBtn();
+    wishBtn.addEventListener('click', () => {
+      toggleWishlist(product._id);
+      syncWishBtn();
+      showToast(isWishlisted(product._id) ? 'Added to wishlist' : 'Removed from wishlist');
+    });
+  }
+}
+
+async function loadProduct() {
+  const params = new URLSearchParams(window.location.search);
+  const slug = params.get('slug');
+  if (!slug) {
+    document.getElementById('productDetail').innerHTML = `<p style="grid-column:1/-1;">Product not found.</p>`;
+    return;
+  }
+  try {
+    const product = await api(`/products/${slug}`);
+    renderProduct(product, getCurrency());
+  } catch (err) {
+    document.getElementById('productDetail').innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:60px 0;">This product could not be found. <a href="index.html">Back to shop</a></p>`;
+  }
+}
+
+document.addEventListener('partialsReady', loadProduct);
+document.addEventListener('currencyChanged', () => {
+  if (currentProduct) renderProduct(currentProduct, getCurrency());
+});
+</script>
+</body>
+</html>

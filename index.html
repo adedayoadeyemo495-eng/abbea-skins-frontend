@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abbéa Skins — Luxury Body Care</title>
+<meta name="description" content="Luxury body butters and oils, handcrafted for skin that deserves the good stuff. Shipping across South Africa and Nigeria.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="promo-bar">✦ Free delivery on orders over R800 / ₦35,000 ✦ Shipping to South Africa &amp; Nigeria ✦</div>
+<div id="headerSlot"></div>
+
+<section class="hero-rich wrap">
+  <div>
+    <span class="eyebrow">Luxury Body Care</span>
+    <h1>Luxury in every touch</h1>
+    <p class="lede">Small-batch body butters and oils, formulated with rich botanicals and finished with a gold standard of care — for skin in South Africa and Nigeria.</p>
+    <div class="hero-actions">
+      <a href="#shop" class="btn btn-primary">Shop the collection</a>
+      <a href="#about" class="btn">Our story</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <img src="images/abbea-monogram.png" alt="Abbéa Skins monogram" style="width:55%; position:relative; z-index:1;">
+    <div class="hero-visual-caption">Abbéa Skins</div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="trust-strip">
+    <div class="trust-item"><span class="glyph">✦</span><span class="label">Small Batch</span></div>
+    <div class="trust-item"><span class="glyph">✦</span><span class="label">Botanical Ingredients</span></div>
+    <div class="trust-item"><span class="glyph">✦</span><span class="label">SA &amp; Nigeria Delivery</span></div>
+    <div class="trust-item"><span class="glyph">✦</span><span class="label">Secure Checkout</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="category-strip">
+    <a href="#butters" class="category-card">
+      <span class="eyebrow">Category</span>
+      <h3>Body Butters</h3>
+      <p style="margin:0;">Deeply nourishing, whipped for skin.</p>
+    </a>
+    <a href="#oils" class="category-card">
+      <span class="eyebrow">Category</span>
+      <h3>Body Oils</h3>
+      <p style="margin:0;">Lightweight botanicals, pressed and pure.</p>
+    </a>
+  </div>
+</div>
+
+<section class="wrap" id="shop">
+  <div class="divider">
+    <svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 0 L10 20 M0 10 L20 10" stroke="#c39a4c" stroke-width="1"/></svg>
+  </div>
+  <div class="section-head">
+    <span class="eyebrow">The Collection</span>
+    <h2>All Products</h2>
+  </div>
+  <div class="product-grid" id="allProducts">
+    <p style="grid-column:1/-1; text-align:center; color:#857e6f;">Loading products…</p>
+  </div>
+
+  <div id="butters">
+    <div class="section-head">
+      <span class="eyebrow">Whipped &amp; Rich</span>
+      <h2>Body Butters</h2>
+    </div>
+    <div class="product-grid" id="butterProducts"></div>
+  </div>
+
+  <div id="oils">
+    <div class="section-head">
+      <span class="eyebrow">Pressed &amp; Pure</span>
+      <h2>Body Oils</h2>
+    </div>
+    <div class="product-grid" id="oilProducts"></div>
+  </div>
+</section>
+
+<section class="wrap" id="about" style="padding: 40px 0 100px; max-width: 640px;">
+  <div class="section-head">
+    <span class="eyebrow">Our Story</span>
+    <h2>Formulated with intention</h2>
+  </div>
+  <p style="text-align:center;">Abbéa Skins was founded on a simple belief: body care should feel like a ritual, not a routine. Every butter and oil is made in small batches with rich, botanical ingredients — because luxury isn't about excess, it's about quality you can feel.</p>
+</section>
+
+<section class="testimonial-strip">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Loved By</span>
+      <h2>What Customers Say</h2>
+    </div>
+    <div class="testimonial-grid">
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p>"The Golden Hour Butter melts in instantly. My skin has never felt this soft."</p>
+        <div class="name">— Naledi, Johannesburg</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p>"Finally a luxury brand that ships to Nigeria properly. Packaging is stunning too."</p>
+        <div class="name">— Chiamaka, Lagos</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p>"Lightweight, not greasy, and the scent lasts all day. Repeat customer for life."</p>
+        <div class="name">— Thandiwe, Pretoria</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="newsletter">
+  <div class="wrap">
+    <h2>Join the Abbéa circle</h2>
+    <p>New arrivals, restocks, and early access to sales — straight to your inbox.</p>
+    <form class="newsletter-form" onsubmit="event.preventDefault(); showToast('Thanks for subscribing!'); this.reset();">
+      <input type="email" placeholder="Your email address" required>
+      <button type="submit">Subscribe</button>
+    </form>
+  </div>
+</section>
+
+<div id="footerSlot"></div>
+<div id="cartSlot"></div>
+
+<script src="js/config.js"></script>
+<script src="js/partials.js"></script>
+<script src="js/store.js"></script>
+<script>
+function productCardHTML(product, currency) {
+  const price = product[priceField(currency)];
+  const img = product.images && product.images[0];
+  const outOfStock = product.stock <= 0;
+  const wished = isWishlisted(product._id);
+  return `
+    <div class="product-card" data-id="${product._id}">
+      <div class="thumb" data-open="${product.slug}">
+        <span class="cat-tag">${product.category === 'body-butter' ? 'Body Butter' : 'Body Oil'}</span>
+        ${img ? `<img src="${img}" alt="${product.name}">` : `<span class="placeholder">Abbéa</span>`}
+        <div class="wish-btn ${wished ? 'active' : ''}" data-wish="${product._id}">${wished ? '♥' : '♡'}</div>
+      </div>
+      <div data-open="${product.slug}">
+        <h3>${product.name}</h3>
+        ${product.scentNotes ? `<div class="scent">${product.scentNotes}</div>` : ''}
+      </div>
+      ${outOfStock
+        ? `<div class="out-of-stock">Out of stock</div>`
+        : `<div class="price">${formatPrice(price, currency)}</div>
+           <div class="qty-add-row">
+             <div class="mini-qty">
+               <button data-minus="${product._id}">&minus;</button>
+               <span id="qty-${product._id}">1</span>
+               <button data-plus="${product._id}" data-max="${product.stock}">+</button>
+             </div>
+             <button class="quick-add-btn" data-quickadd="${product._id}">Add to Bag</button>
+           </div>`
+      }
+    </div>
+  `;
+}
+
+function bindProductCardEvents(products) {
+  document.querySelectorAll('[data-open]').forEach((el) => {
+    el.addEventListener('click', () => {
+      window.location.href = `product.html?slug=${el.dataset.open}`;
+    });
+  });
+  document.querySelectorAll('[data-wish]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const justAdded = toggleWishlist(el.dataset.wish);
+      el.classList.toggle('active', justAdded);
+      el.textContent = justAdded ? '♥' : '♡';
+      showToast(justAdded ? 'Added to wishlist' : 'Removed from wishlist');
+    });
+  });
+  document.querySelectorAll('[data-plus]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const span = document.getElementById(`qty-${el.dataset.plus}`);
+      const max = Number(el.dataset.max) || 99;
+      span.textContent = Math.min(max, Number(span.textContent) + 1);
+    });
+  });
+  document.querySelectorAll('[data-minus]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const span = document.getElementById(`qty-${el.dataset.minus}`);
+      span.textContent = Math.max(1, Number(span.textContent) - 1);
+    });
+  });
+  document.querySelectorAll('[data-quickadd]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const product = products.find((p) => p._id === el.dataset.quickadd);
+      const qty = Number(document.getElementById(`qty-${product._id}`).textContent);
+      addToCart(product, qty);
+      showToast(`${product.name} added to your bag`);
+      el.textContent = 'Added ✓';
+      el.classList.add('added');
+      setTimeout(() => { el.textContent = 'Add to Bag'; el.classList.remove('added'); }, 1200);
+    });
+  });
+}
+
+async function loadProducts() {
+  const currency = getCurrency();
+  try {
+    const products = await api('/products');
+    const allEl = document.getElementById('allProducts');
+    const butterEl = document.getElementById('butterProducts');
+    const oilEl = document.getElementById('oilProducts');
+
+    if (!products.length) {
+      allEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">New arrivals coming very soon.</div>`;
+      return;
+    }
+
+    allEl.innerHTML = products.map((p) => productCardHTML(p, currency)).join('');
+    const butters = products.filter((p) => p.category === 'body-butter');
+    const oils = products.filter((p) => p.category === 'body-oil');
+    butterEl.innerHTML = butters.length ? butters.map((p) => productCardHTML(p, currency)).join('') : `<p style="grid-column:1/-1; color:#857e6f;">Coming soon.</p>`;
+    oilEl.innerHTML = oils.length ? oils.map((p) => productCardHTML(p, currency)).join('') : `<p style="grid-column:1/-1; color:#857e6f;">Coming soon.</p>`;
+
+    bindProductCardEvents(products);
+  } catch (err) {
+    document.getElementById('allProducts').innerHTML =
+      `<p style="grid-column:1/-1; text-align:center; color:#857e6f;">Could not load products right now. Please check back shortly.</p>`;
+  }
+}
+
+document.addEventListener('partialsReady', loadProducts);
+document.addEventListener('currencyChanged', loadProducts);
+document.addEventListener('wishlistChanged', loadProducts);
+</script>
+</body>
+</html>

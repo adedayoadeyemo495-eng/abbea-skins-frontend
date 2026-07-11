@@ -29,7 +29,21 @@ function saveCart(cart) {
   localStorage.setItem('abbea_cart', JSON.stringify(cart));
   document.dispatchEvent(new CustomEvent('cartChanged'));
 }
+/* ===== Login gate — Abbéa Skins requires an account before shopping ===== */
+function requireLoginOrRedirect() {
+  if (!isLoggedIn()) {
+    showToast('Please log in or create an account to continue');
+    setTimeout(() => {
+      const returnTo = window.location.pathname + window.location.search;
+      window.location.href = `/account/login.html?redirect=${encodeURIComponent(returnTo)}`;
+    }, 900);
+    return false;
+  }
+  return true;
+}
+
 function addToCart(product, quantity) {
+  if (!requireLoginOrRedirect()) return false;
   const cart = getCart();
   const existing = cart.find((l) => l.productId === product._id);
   if (existing) {
@@ -44,6 +58,7 @@ function addToCart(product, quantity) {
     });
   }
   saveCart(cart);
+  return true;
 }
 function removeFromCart(productId) {
   saveCart(getCart().filter((l) => l.productId !== productId));
@@ -79,6 +94,7 @@ function isWishlisted(productId) {
   return getWishlist().includes(productId);
 }
 function toggleWishlist(productId) {
+  if (!requireLoginOrRedirect()) return null;
   const list = getWishlist();
   const idx = list.indexOf(productId);
   if (idx === -1) {
@@ -326,7 +342,8 @@ async function renderWishlistDrawerContents() {
       const products = await api('/products');
       const product = products.find((p) => p._id === el.dataset.wishAdd);
       if (product) {
-        addToCart(product, 1);
+        const added = addToCart(product, 1);
+        if (!added) return; // blocked — not logged in, already redirecting
         showToast(`${product.name} added to your bag`);
       }
     });

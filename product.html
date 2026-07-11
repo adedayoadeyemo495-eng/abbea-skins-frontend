@@ -79,7 +79,8 @@ function renderProduct(product, currency) {
       document.getElementById('qtyValue').textContent = quantity;
     });
     document.getElementById('addToCartBtn').addEventListener('click', () => {
-      addToCart(product, quantity);
+      const added = addToCart(product, quantity);
+      if (!added) return; // blocked — not logged in, already redirecting
       showToast(`${product.name} added to your bag`);
     });
 
@@ -91,7 +92,8 @@ function renderProduct(product, currency) {
     };
     syncWishBtn();
     wishBtn.addEventListener('click', () => {
-      toggleWishlist(product._id);
+      const result = toggleWishlist(product._id);
+      if (result === null) return; // blocked — not logged in, already redirecting
       syncWishBtn();
       showToast(isWishlisted(product._id) ? 'Added to wishlist' : 'Removed from wishlist');
     });

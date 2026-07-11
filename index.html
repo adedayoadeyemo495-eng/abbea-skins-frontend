@@ -180,6 +180,7 @@ function bindProductCardEvents(products) {
     el.addEventListener('click', (e) => {
       e.stopPropagation();
       const justAdded = toggleWishlist(el.dataset.wish);
+      if (justAdded === null) return; // blocked — not logged in, already redirecting
       el.classList.toggle('active', justAdded);
       el.textContent = justAdded ? '♥' : '♡';
       showToast(justAdded ? 'Added to wishlist' : 'Removed from wishlist');
@@ -205,7 +206,8 @@ function bindProductCardEvents(products) {
       e.stopPropagation();
       const product = products.find((p) => p._id === el.dataset.quickadd);
       const qty = Number(document.getElementById(`qty-${product._id}`).textContent);
-      addToCart(product, qty);
+      const added = addToCart(product, qty);
+      if (!added) return; // blocked — not logged in, already redirecting
       showToast(`${product.name} added to your bag`);
       el.textContent = 'Added ✓';
       el.classList.add('added');

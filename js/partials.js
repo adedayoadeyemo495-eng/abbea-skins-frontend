@@ -4,10 +4,10 @@ function renderHeader() {
     <div class="wrap">
       <a href="/index.html" class="logo-mark"><img src="/images/abbea-logo-header.png" alt="Abbéa Skins" class="logo-img"></a>
       <nav class="main-nav">
-        <a href="/index.html#shop">Shop</a>
-        <a href="/index.html#butters">Body Butters</a>
-        <a href="/index.html#oils">Body Oils</a>
-        <a href="/index.html#about">Our Story</a>
+        <a href="/shop.html">Shop</a>
+        <a href="/shop.html?category=body-butter">Body Butters</a>
+        <a href="/shop.html?category=body-oil">Body Oils</a>
+        <a href="/about.html">Our Story</a>
       </nav>
       <div class="header-actions">
         <div class="currency-toggle" id="currencyToggle">
@@ -43,8 +43,8 @@ function renderFooter() {
         <div>
           <h4>Shop</h4>
           <ul>
-            <li><a href="/index.html#butters">Body Butters</a></li>
-            <li><a href="/index.html#oils">Body Oils</a></li>
+            <li><a href="/shop.html?category=body-butter">Body Butters</a></li>
+            <li><a href="/shop.html?category=body-oil">Body Oils</a></li>
           </ul>
         </div>
         <div>

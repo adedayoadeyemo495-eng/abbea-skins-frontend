@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">Shop — Abbéa Skins</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+<link rel="apple-touch-icon" href="/images/favicon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div id="headerSlot"></div>
+
+<section class="wrap" style="padding: 56px 0 20px;">
+  <div class="section-head">
+    <span class="eyebrow" id="pageEyebrow">The Collection</span>
+    <h1 id="pageHeading" style="font-size:2.4rem;">All Products</h1>
+  </div>
+  <div class="product-grid" id="shopGrid">
+    <p style="grid-column:1/-1; text-align:center; color:#857e6f;">Loading products…</p>
+  </div>
+</section>
+
+<div id="footerSlot"></div>
+<div id="cartSlot"></div>
+
+<script src="/js/config.js"></script>
+<script src="/js/partials.js"></script>
+<script src="/js/store.js"></script>
+<script>
+function productCardHTML(product, currency) {
+  const price = product[priceField(currency)];
+  const img = product.images && product.images[0];
+  const outOfStock = product.stock <= 0;
+  const wished = isWishlisted(product._id);
+  return `
+    <div class="product-card" data-id="${product._id}">
+      <div class="thumb" data-open="${product.slug}">
+        <span class="cat-tag">${product.category === 'body-butter' ? 'Body Butter' : 'Body Oil'}</span>
+        ${img ? `<img src="${img}" alt="${product.name}">` : `<span class="placeholder">Abbéa</span>`}
+        <div class="wish-btn ${wished ? 'active' : ''}" data-wish="${product._id}">${wished ? '♥' : '♡'}</div>
+      </div>
+      <div data-open="${product.slug}">
+        <h3>${product.name}</h3>
+        ${product.scentNotes ? `<div class="scent">${product.scentNotes}</div>` : ''}
+      </div>
+      ${outOfStock
+        ? `<div class="out-of-stock">Out of stock</div>`
+        : `<div class="price">${formatPrice(price, currency)}</div>
+           <div class="qty-add-row">
+             <div class="mini-qty">
+               <button data-minus="${product._id}">&minus;</button>
+               <span id="qty-${product._id}">1</span>
+               <button data-plus="${product._id}" data-max="${product.stock}">+</button>
+             </div>
+             <button class="quick-add-btn" data-quickadd="${product._id}">Add to Bag</button>
+           </div>`
+      }
+    </div>
+  `;
+}
+
+function bindProductCardEvents(products) {
+  document.querySelectorAll('[data-open]').forEach((el) => {
+    el.addEventListener('click', () => {
+      window.location.href = `/product.html?slug=${el.dataset.open}`;
+    });
+  });
+  document.querySelectorAll('[data-wish]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const justAdded = toggleWishlist(el.dataset.wish);
+      if (justAdded === null) return;
+      el.classList.toggle('active', justAdded);
+      el.textContent = justAdded ? '♥' : '♡';
+      showToast(justAdded ? 'Added to wishlist' : 'Removed from wishlist');
+    });
+  });
+  document.querySelectorAll('[data-plus]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const span = document.getElementById(`qty-${el.dataset.plus}`);
+      const max = Number(el.dataset.max) || 99;
+      span.textContent = Math.min(max, Number(span.textContent) + 1);
+    });
+  });
+  document.querySelectorAll('[data-minus]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const span = document.getElementById(`qty-${el.dataset.minus}`);
+      span.textContent = Math.max(1, Number(span.textContent) - 1);
+    });
+  });
+  document.querySelectorAll('[data-quickadd]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const product = products.find((p) => p._id === el.dataset.quickadd);
+      const qty = Number(document.getElementById(`qty-${product._id}`).textContent);
+      const added = addToCart(product, qty);
+      if (!added) return;
+      showToast(`${product.name} added to your bag`);
+      el.textContent = 'Added ✓';
+      el.classList.add('added');
+      setTimeout(() => { el.textContent = 'Add to Bag'; el.classList.remove('added'); }, 1200);
+    });
+  });
+}
+
+function getCategoryFromUrl() {
+  return new URLSearchParams(window.location.search).get('category');
+}
+
+function applyPageHeading(category) {
+  const eyebrowEl = document.getElementById('pageEyebrow');
+  const headingEl = document.getElementById('pageHeading');
+  if (category === 'body-butter') {
+    eyebrowEl.textContent = 'Whipped & Rich';
+    headingEl.textContent = 'Body Butters';
+    document.title = 'Body Butters — Abbéa Skins';
+  } else if (category === 'body-oil') {
+    eyebrowEl.textContent = 'Pressed & Pure';
+    headingEl.textContent = 'Body Oils';
+    document.title = 'Body Oils — Abbéa Skins';
+  } else {
+    eyebrowEl.textContent = 'The Collection';
+    headingEl.textContent = 'All Products';
+    document.title = 'Shop — Abbéa Skins';
+  }
+}
+
+async function loadShop() {
+  const category = getCategoryFromUrl();
+  applyPageHeading(category);
+  const currency = getCurrency();
+  const gridEl = document.getElementById('shopGrid');
+
+  try {
+    const path = category ? `/products?category=${encodeURIComponent(category)}` : '/products';
+    const products = await api(path);
+
+    if (!products.length) {
+      gridEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nothing here yet. Check back soon.</div>`;
+      return;
+    }
+
+    gridEl.innerHTML = products.map((p) => productCardHTML(p, currency)).join('');
+    bindProductCardEvents(products);
+  } catch (err) {
+    gridEl.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:#857e6f;">Could not load products right now. Please check back shortly.</p>`;
+  }
+}
+
+document.addEventListener('partialsReady', loadShop);
+document.addEventListener('currencyChanged', loadShop);
+document.addEventListener('wishlistChanged', loadShop);
+</script>
+</body>
+</html>

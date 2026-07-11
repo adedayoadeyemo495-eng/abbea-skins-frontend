@@ -109,8 +109,15 @@
         </div>
       </div>
 
-      <label for="pImage">Image URL (Cloudinary link)</label>
-      <input type="text" id="pImage" placeholder="https://res.cloudinary.com/...">
+      <label for="pImage">Product Image</label>
+      <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+        <input type="file" id="pImageFile" accept="image/*" style="flex:1; margin:0;">
+        <button type="button" class="btn" id="uploadImageBtn" style="white-space:nowrap;">Upload</button>
+      </div>
+      <div id="uploadStatus" style="font-size:0.8rem; margin-bottom:8px; display:none;"></div>
+      <img id="imagePreview" src="" alt="" style="display:none; max-width:120px; margin-bottom:10px; border:1px solid var(--line);">
+      <input type="text" id="pImage" placeholder="Or paste an image URL directly">
+      <p style="font-size:0.75rem; color:#857e6f; margin-top:-8px;">Pick a photo and tap "Upload" — it's hosted automatically. Or paste a URL directly if you already have one.</p>
 
       <label style="display:flex; align-items:center; gap:8px; text-transform:none; letter-spacing:0;">
         <input type="checkbox" id="pActive" style="width:auto; margin:0;" checked> Active / visible on storefront
@@ -223,6 +230,16 @@ function openProductModal(product) {
   document.getElementById('pImage').value = product && product.images ? product.images[0] || '' : '';
   document.getElementById('pActive').checked = product ? product.isActive : true;
   document.getElementById('deleteProductBtn').style.display = product ? 'inline-flex' : 'none';
+  document.getElementById('pImageFile').value = '';
+  document.getElementById('uploadStatus').style.display = 'none';
+  const preview = document.getElementById('imagePreview');
+  const existingImage = product && product.images ? product.images[0] : '';
+  if (existingImage) {
+    preview.src = existingImage;
+    preview.style.display = 'block';
+  } else {
+    preview.style.display = 'none';
+  }
   document.getElementById('productModalOverlay').classList.add('open');
 }
 
@@ -231,6 +248,47 @@ function closeProductModal() {
 }
 document.getElementById('newProductBtn').addEventListener('click', () => openProductModal(null));
 document.getElementById('cancelModalBtn').addEventListener('click', closeProductModal);
+
+document.getElementById('uploadImageBtn').addEventListener('click', async () => {
+  const fileInput = document.getElementById('pImageFile');
+  const statusEl = document.getElementById('uploadStatus');
+  const file = fileInput.files[0];
+
+  if (!file) {
+    statusEl.textContent = 'Choose a photo first.';
+    statusEl.style.color = 'var(--danger)';
+    statusEl.style.display = 'block';
+    return;
+  }
+
+  statusEl.textContent = 'Uploading…';
+  statusEl.style.color = '#857e6f';
+  statusEl.style.display = 'block';
+
+  try {
+    const formData = new FormData();
+    formData.append('image', file);
+
+    const res = await fetch(`${API_BASE_URL}/products/upload-image`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Upload failed.');
+
+    document.getElementById('pImage').value = data.url;
+    const preview = document.getElementById('imagePreview');
+    preview.src = data.url;
+    preview.style.display = 'block';
+
+    statusEl.textContent = 'Uploaded ✓';
+    statusEl.style.color = 'var(--sage)';
+  } catch (err) {
+    statusEl.textContent = err.message;
+    statusEl.style.color = 'var(--danger)';
+  }
+});
 
 document.getElementById('productForm').addEventListener('submit', async (e) => {
   e.preventDefault();

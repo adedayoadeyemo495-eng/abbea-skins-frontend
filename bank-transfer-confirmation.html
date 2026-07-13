@@ -54,7 +54,15 @@ function loadBankOrder() {
       </div>
     </div>
 
-    <p style="font-size:0.85rem; color:#857e6f;">Please use <strong>${order.orderNumber}</strong> as your transfer reference, then send a screenshot of your payment to <a href="mailto:abbeaskins@gmail.com" style="color:var(--gold-deep);">abbeaskins@gmail.com</a> or WhatsApp <a href="https://wa.me/27835218666" style="color:var(--gold-deep);">+27 83 521 8666</a>. Your order ships once payment is confirmed.</p>
+    <div style="background: var(--sage-pale); border: 1px solid var(--sage); padding: 20px 22px; margin: 20px 0;">
+      <p style="margin:0 0 8px; font-weight:500; color: var(--sage);">⚠ One more step to confirm your order</p>
+      <p style="margin:0; font-size:0.9rem;">After you transfer, please send a <strong>screenshot of your payment</strong> — with <strong>${order.orderNumber}</strong> as the reference — to:</p>
+      <p style="margin:10px 0 0;">
+        📧 <a href="mailto:abbeaskins@gmail.com" style="color:var(--gold-deep); font-weight:500;">abbeaskins@gmail.com</a><br>
+        💬 <a href="https://wa.me/27835218666" style="color:var(--gold-deep); font-weight:500;">WhatsApp +27 83 521 8666</a>
+      </p>
+      <p style="margin:10px 0 0; font-size:0.82rem; color:#5b5548;">Your order ships once we've confirmed your payment — this usually happens quickly once we see your screenshot.</p>
+    </div>
 
     <a href="index.html" class="btn btn-primary" style="margin-top:20px;">Continue Shopping</a>
     ${isLoggedIn() ? `<div style="margin-top:12px;"><a href="account/dashboard.html" style="font-size:0.85rem; color:#857e6f; text-decoration:underline;">View in Order History</a></div>` : ''}

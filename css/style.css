@@ -704,6 +704,41 @@ input:focus, select:focus, textarea:focus {
 }
 .social-row a:hover { background: var(--gold); color: var(--ink); }
 
+/* ---- Contact icon row (light background variant, e.g. About page) ---- */
+.contact-icons {
+  display: flex;
+  gap: 32px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.contact-icons a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.contact-icons .icon-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  color: var(--gold-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.contact-icons a:hover .icon-circle { background: var(--gold); color: var(--white); }
+.contact-icons .icon-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5b5548;
+}
+
 /* ==========================================================================
    Customer account pages (register / login / dashboard)
    ========================================================================== */
